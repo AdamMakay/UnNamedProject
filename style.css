@@ -1,3 +1,4 @@
+
 :root {
   --bg-canvas: #0b1120;
   --bg-surface: #111827;
@@ -38,7 +39,6 @@ body {
     radial-gradient(circle at 88% 20%, rgba(99, 102, 241, 0.12), transparent 32%);
 }
 
-/* Fejléc */
 header {
   max-width: 1280px;
   margin: 0 auto 2rem;
@@ -62,7 +62,6 @@ header p {
   font-size: 1rem;
 }
 
-/* Kétoszlopos fő elrendezés */
 main {
   max-width: 1280px;
   margin: 0 auto;
@@ -78,7 +77,6 @@ main {
   }
 }
 
-/* Szekciók */
 main > section {
   background: var(--bg-surface);
   border: 1px solid var(--border);
@@ -108,7 +106,6 @@ section > p {
   font-size: 0.92rem;
 }
 
-/* Címkék és űrlapelemek */
 label {
   display: block;
   margin-top: 0.75rem;
@@ -136,4 +133,143 @@ select {
 textarea {
   resize: vertical;
   min-height: 90px;
+}
+
+textarea:focus,
+input[type="number"]:focus,
+input[type="text"]:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+button {
+  margin-top: 0.75rem;
+  margin-right: 0.45rem;
+  padding: 0.6rem 1.05rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #06101e;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+button:hover {
+  background: var(--accent-hover);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+#clear-button,
+#pi-stop-button {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+#clear-button:hover,
+#pi-stop-button:hover {
+  background: #283548;
+}
+
+#input-message,
+#pi-message,
+#pi-audio-message {
+  min-height: 1.35em;
+  margin: 0.6rem 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--warning);
+}
+
+#statistics-output,
+#sequence-output,
+#sequence-prediction-output,
+#classification-output,
+#conversion-output,
+#transformation-output,
+#pi-analysis-output,
+#pi-search-output {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1rem;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+#statistics-output p,
+#sequence-output p,
+#sequence-prediction-output p,
+#pi-analysis-output p {
+  margin: 0.25rem 0;
+}
+
+#classification-output ul,
+#conversion-output ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+#classification-output li,
+#conversion-output li {
+  margin: 0.25rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+#pi-segment-output {
+  margin-top: 0.5rem;
+  padding: 1rem;
+  min-height: 4.5rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  line-height: 1.75;
+  letter-spacing: 0.08em;
+  word-break: break-all;
+}
+
+#digit-color-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+#digit-color-controls label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+}
+
+#digit-color-controls input[type="color"] {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
 }
