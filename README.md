@@ -1,6 +1,6 @@
-# Numeric Sound Lab
+# PiVerse
 
-**Numeric Sound Lab** is a browser-based project for exploring numbers and numerical sequences. It combines basic statistical analysis, sequence-pattern investigation, number transformations, and an interactive explorer for the digits of π (pi).
+**PiVerse** is a browser-based project for exploring numbers and numerical sequences. It combines basic statistical analysis, sequence-pattern investigation, number transformations, and an interactive explorer for the digits of π (pi).
 
 
 ## Project goals
