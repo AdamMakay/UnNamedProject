@@ -20,6 +20,7 @@ const transformationSelect = document.querySelector("#transformation-select");
 const transformButton = document.querySelector("#transform-button");
 const transformationOutput = document.querySelector("#transformation-output");
 
+
 let currentNumbers = [];
 
 const analyzeInput = () => {
