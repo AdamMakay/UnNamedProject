@@ -4,12 +4,10 @@ export const getNumbersFromInput = (text) => {
 
   for (const part of parts) {
     if (part === "") continue;
-
     const number = Number(part);
-    if (!Number.isNaN(number) && Number.isFinite(number)) {numbers.push(number); }
-    else { return null; }
+    if (!Number.isNaN(number) && Number.isFinite(number)) numbers.push(number);
+    else return null; 
   }
 
-  if (numbers.length === 0) return null;
-  return numbers;
+  return numbers.length === 0 ? null : numbers;
 };

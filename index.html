@@ -4,65 +4,56 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Numeric Sound Lab</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" type="module" defer></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="JS/main.js" type="module"></script>
 </head>
 <body>
   <header>
     <h1>Numeric Sound Lab</h1>
-    <p>Explore, analyze and transform number sequences.</p>
+    <p>Explore, analyze, transform, visualize and listen to numbers.</p>
   </header>
 
   <main>
     <section>
-      <h2>Number input</h2>
+      <h2>Number Lab</h2>
       <label for="number-input">Enter numbers separated by commas, spaces or semicolons:</label>
       <textarea id="number-input" rows="4" placeholder="Example: 2, 4, 6, 8, 10"></textarea>
-      <div class="buttons">
-        <button id="analyze-button">Analyze numbers</button>
-        <button id="clear-button">Clear</button>
-      </div>
+      <button id="analyze-button">Analyze numbers</button>
+      <button id="clear-button">Clear</button>
       <p id="input-message"></p>
-    </section>
-
-
-    <section>
-      <h2>Statistics</h2>
-      <div id="statistics-output">Enter numbers to see statistics.</div>
-    </section>
-
-
-    <section>
-      <h2>Sequence analysis</h2>
-      <div id="sequence-output">Your sequence will be analyzed here.</div>
-    </section>
-
-
-    <section>
-      <h2>Number classification</h2>
-      <div id="classification-output">Number classifications will appear here.</div>
-    </section>
-
-
-    <section>
-      <h2>Conversions</h2>
-      <div id="conversion-output">Conversions will appear here.</div>
-    </section>
-
-
-    <section>
-      <h2>Transformations</h2>
+      <h3>Statistics</h3><div id="statistics-output">Enter numbers to see statistics.</div>
+      <h3>Sequence analysis</h3><div id="sequence-output">Your sequence will be analyzed here.</div>
+      <h3>Next-number estimate</h3><div id="sequence-prediction-output">Prediction will appear here.</div>
+      <h3>Number classification</h3><div id="classification-output"></div>
+      <h3>Conversions</h3><div id="conversion-output"></div>
+      <h3>Transformations</h3>
       <label for="transformation-select">Choose a transformation:</label>
       <select id="transformation-select">
-        <option value="double">Double every number</option>
-        <option value="square">Square every number</option>
-        <option value="reverse">Reverse the sequence</option>
-        <option value="ascending">Sort ascending</option>
-        <option value="descending">Sort descending</option>
-        <option value="cumulative">Cumulative sum</option>
+        <option value="double">Double every number</option><option value="square">Square every number</option>
+        <option value="reverse">Reverse the sequence</option><option value="ascending">Sort ascending</option>
+        <option value="descending">Sort descending</option><option value="cumulative">Cumulative sum</option>
       </select>
-      <button id="transform-button">Transform</button>
-      <div id="transformation-output"></div>
+      <button id="transform-button">Transform</button><div id="transformation-output"></div>
+    </section>
+
+
+    <section>
+      <h2>Pi Explorer</h2>
+      <p>The file contains one million digits after the decimal point. Positions are counted starting at 1.</p>
+      <label for="pi-start">Starting digit position</label><input id="pi-start" type="number" min="1" value="1">
+      <label for="pi-end">Ending digit position</label><input id="pi-end" type="number" min="1" value="100">
+      <button id="pi-select-button">Show segment</button><button id="pi-random-button">Random segment</button>
+      <p id="pi-message"></p><div id="pi-segment-output">Your selected digits will appear here.</div>
+      <h3>Segment analysis</h3><div id="pi-analysis-output"></div>
+      <label for="pi-pattern-input">Find a digit pattern (e.g. 1415)</label><input id="pi-pattern-input" type="text" inputmode="numeric">
+      <button id="pi-search-button">Search in π</button><div id="pi-search-output"></div>
+      <button id="pi-copy-button">Copy segment</button>
+      <h3>Digit colors</h3><p>Choose a color for each digit. The selection display uses these colors.</p>
+      <div id="digit-color-controls"></div>
+      <h3>Sound</h3>
+      <label for="pi-speed">Playback speed (milliseconds between digits)</label><input id="pi-speed" type="number" min="80" max="1000" value="180">
+      <button id="pi-play-button">Play segment</button><button id="pi-stop-button">Stop</button>
+      <div id="pi-audio-message"></div>
     </section>
   </main>
 </body>
