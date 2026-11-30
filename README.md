@@ -57,7 +57,7 @@ Numeric-Sound-Lab/
 ├── style.css
 ├── README.md
 ├── data/
-│   └── pi-million.txt
+│   └── pi-first-million-digits.txt
 └── JS/
     ├── main.js
     ├── input.js
