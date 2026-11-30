@@ -1,79 +1,31 @@
-export const classifyNumbers = (numbers) => {
-  const results = [];
-
-  for (const number of numbers) {
-    if (!Number.isInteger(number)) {
-      results.push(`${number}: not an integer, so prime/even/odd checks don't apply.`);
-      continue;
-    }
-
-    let prime = number > 1;
-    for (let divisor = 2; divisor < number; divisor++) {
-      if (number % divisor === 0) { prime = false; break; }
-    }
-
-    let label = number + ": ";
-    if (prime) label += "prime; ";
-    else if (number > 1) label += "composite; ";
-
-    if (number % 2 === 0) label += "even";
-    else label += "odd";
-
-    results.push(label);
+export const classifyNumbers = (numbers) => numbers.map((number) => {
+  if (!Number.isInteger(number)) return `${number}: not an integer (prime/even/odd checks skipped).`;
+  let isPrime = number > 1;
+  for (let divisor = 2; divisor <= Math.sqrt(number) && isPrime; divisor++) {
+    if (number % divisor === 0) isPrime = false;
   }
+  const primeText = isPrime ? "prime" : (number > 1 ? "composite" : "neither prime nor composite");
+  const parityText = number % 2 === 0 ? "even" : "odd";
+  return `${number}: ${primeText}, ${parityText}`;
+});
 
-  return results;
-};
-
-
-export const convertNumbers = (numbers) => {
-  const results = [];
-
-  for (const number of numbers) {
-    let letters = "";
-    if (Number.isInteger(number) && number >= 1 && number <= 26) {
-      letters = String.fromCharCode(64 + number);
-    } else { letters = "-"; }
-
-    results.push(`${number}: binary ${number.toString(2)}, hex ${number.toString(16)}, letter ${letters}`);
-  }
-
-  return results;
-};
+export const convertNumbers = (numbers) => numbers.map((number) => {
+  const letter = Number.isInteger(number) && number >= 1 && number <= 26 ? String.fromCharCode(64 + number) : "-";
+  return `${number}: binary ${number.toString(2)}, hexadecimal ${number.toString(16)}, letter ${letter}`;
+});
 
 
 export const transformNumbers = (numbers, transformation) => {
-  const result = [];
-
   switch (transformation) {
-    case "double":
-      for (const number of numbers) result.push(number * 2);
-      break;
-    case "square":
-      for (const number of numbers) result.push(Math.pow(number, 2));
-      break;
-    case "reverse":
-      for (let i = numbers.length - 1; i >= 0; i--) result.push(numbers[i]);
-      break;
-    case "ascending":
-      for (const number of numbers) result.push(number);
-      result.sort((a, b) => a - b);
-      break;
-    case "descending":
-      for (const number of numbers) result.push(number);
-      result.sort((a, b) => b - a);
-      break;
-    case "cumulative":
+    case "double": return numbers.map((number) => number * 2);
+    case "square": return numbers.map((number) => Math.pow(number, 2));
+    case "reverse": return [...numbers].reverse();
+    case "ascending": return [...numbers].sort((a, b) => a - b);
+    case "descending": return [...numbers].sort((a, b) => b - a);
+    case "cumulative": {
       let total = 0;
-      for (const number of numbers) {
-        total += number;
-        result.push(total);
-      }
-      break;
-    default:
-      return numbers;
+      return numbers.map((number) => (total += number));
+    }
+    default: return [...numbers];
   }
-
-  return result;
 };
-
