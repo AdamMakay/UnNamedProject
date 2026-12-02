@@ -6,6 +6,7 @@
   <title>Numeric Sound Lab</title>
   <link rel="stylesheet" href="style.css">
   <script src="JS/main.js" type="module"></script>
+  <script src="JS/memory-game/memory-game.js" type="module"></script>
 </head>
 <body>
   <header>
@@ -54,6 +55,21 @@
       <label for="pi-speed">Playback speed (milliseconds between digits)</label><input id="pi-speed" type="number" min="80" max="1000" value="180">
       <button id="pi-play-button">Play segment</button><button id="pi-stop-button">Stop</button>
       <div id="pi-audio-message"></div>
+    </section>
+
+
+    <section id="memory-game">
+      <h2>Pi Memory Challenge</h2>
+      <p>Watch the digits of π, then type them back in the same order. Every level adds one more digit.</p>
+      <div class="mg-settings">
+        <label for="mg-mode">Mode</label><select id="mg-mode"></select>
+      </div>
+      <button id="mg-start-button">Start game</button>
+      <p id="mg-status">Press Start game to begin.</p>
+      <div id="mg-display" aria-live="polite"></div>
+      <label for="mg-answer">Your answer</label><input id="mg-answer" type="text" inputmode="numeric" autocomplete="off" disabled>
+      <button id="mg-check-button" disabled>Check</button>
+      <div id="mg-result"></div>
     </section>
   </main>
 </body>
