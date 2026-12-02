@@ -7,7 +7,6 @@ const startButton = document.querySelector("#mg-start-button");
 const statusText = document.querySelector("#mg-status");
 const display = document.querySelector("#mg-display");
 const answerInput = document.querySelector("#mg-answer");
-const checkButton = document.querySelector("#mg-check-button");
 const resultOutput = document.querySelector("#mg-result");
 
 const SHOW_SPEED = 650;
@@ -37,34 +36,34 @@ const nextLevel = async () => {
   statusText.textContent = `Level ${game.level}: remember ${digits.length} digits...`;
   answerInput.value = "";
   answerInput.disabled = true;
-  checkButton.disabled = true;
 
   await showSequence();
 
   startInput(game);
   statusText.textContent = `Level ${game.level}: type the digits!`;
   answerInput.disabled = false;
-  checkButton.disabled = false;
   answerInput.focus();
 };
 
-const checkAnswer = () => {
-  let result = "ignored";
-  for (const digit of answerInput.value.replace(/\D/g, "")) {
-    result = checkDigit(game, digit);
-    if (result === "wrong") break;
-  }
+// Every typed digit is checked immediately, so a mistake ends the level at once.
+const handleDigit = (digit) => {
+  const result = checkDigit(game, digit);
+  if (result === "ignored") return;
 
-  if (result === "levelComplete") {
+  if (result === "wrong") {
+    gameOver();
+  } else if (result === "levelComplete") {
     resultOutput.textContent = `Correct! Level ${game.level} complete.`;
-    nextLevel();
-  } else {
-    endGame(game);
-    resultOutput.textContent = `Game over on level ${game.level}. The digits were ${game.sequence}.`;
-    statusText.textContent = "Press Start game to try again.";
     answerInput.disabled = true;
-    checkButton.disabled = true;
+    setTimeout(nextLevel, 700);
   }
+};
+
+const gameOver = () => {
+  endGame(game);
+  resultOutput.textContent = `Game over on level ${game.level}. The digits were ${game.sequence}, you typed ${game.typed}.`;
+  statusText.textContent = "Press Start game (or Enter) to try again.";
+  answerInput.disabled = true;
 };
 
 const startGame = async () => {
@@ -84,6 +83,20 @@ const startGame = async () => {
 };
 
 startButton.addEventListener("click", startGame);
-checkButton.addEventListener("click", () => {
-  if (game.status === GAME_STATUS.INPUT) checkAnswer();
+
+answerInput.addEventListener("input", () => {
+  const typedDigits = answerInput.value.replace(/\D/g, "");
+  answerInput.value = typedDigits;
+  const newDigits = typedDigits.slice(game.typed.length);
+  for (const digit of newDigits) {
+    handleDigit(digit);
+    if (game.status !== GAME_STATUS.INPUT) break;
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  const gameNotRunning = game.status === GAME_STATUS.IDLE || game.status === GAME_STATUS.OVER;
+  if (event.key === "Enter" && gameNotRunning && !startButton.disabled && document.activeElement?.tagName !== "TEXTAREA") {
+    startGame();
+  }
 });
