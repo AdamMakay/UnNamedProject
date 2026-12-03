@@ -59,9 +59,26 @@ const handleDigit = (digit) => {
   }
 };
 
-const gameOver = () => {
+// Shows the correct digits and marks the first mistake.
+const showMistake = () => {
+  const correctDigits = [...game.sequence]
+    .map((digit, index) => {
+      if (index < game.inputIndex) return `<span class="mg-digit-ok">${digit}</span>`;
+      if (index === game.inputIndex) return `<span class="mg-digit-missed">${digit}</span>`;
+      return `<span class="mg-digit-rest">${digit}</span>`;
+    })
+    .join("");
+  const typedDigits = game.typed || "(nothing)";
+  return `<p>Correct digits: ${correctDigits}</p>
+    <p>You typed: ${typedDigits}</p>
+    <p>These digits start at position ${game.position.toLocaleString()} after the decimal point.</p>`;
+};
+
+const gameOver = (reason = "Wrong digit!") => {
   endGame(game);
-  resultOutput.textContent = `Game over on level ${game.level}. The digits were ${game.sequence}, you typed ${game.typed}.`;
+  const levelsCompleted = game.level - 1;
+  resultOutput.innerHTML = `<p><strong>${reason}</strong> Game over on level ${game.level}
+    (${levelsCompleted} ${levelsCompleted === 1 ? "level" : "levels"} completed).</p>${showMistake()}`;
   statusText.textContent = "Press Start game (or Enter) to try again.";
   answerInput.disabled = true;
 };
