@@ -1,6 +1,7 @@
 // Connects the Pi Memory Challenge to the page.
 import { GAME_STATUS, createGame, getSequenceLength, startLevel, startInput, checkDigit, endGame } from "./state.js";
 import { GAME_MODES, loadPiDigits, getGameSequence } from "./sequence.js";
+import { DIGIT_COLORS, createKeypad } from "./keypad.js";
 
 const modeSelect = document.querySelector("#mg-mode");
 const startButton = document.querySelector("#mg-start-button");
@@ -8,6 +9,7 @@ const statusText = document.querySelector("#mg-status");
 const display = document.querySelector("#mg-display");
 const answerInput = document.querySelector("#mg-answer");
 const resultOutput = document.querySelector("#mg-result");
+const keypadContainer = document.querySelector("#mg-keypad");
 
 const SHOW_SPEED = 650;
 
@@ -19,9 +21,16 @@ modeSelect.innerHTML = Object.entries(GAME_MODES)
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
+const setInputEnabled = (enabled) => {
+  answerInput.disabled = !enabled;
+  keypad.setEnabled(enabled);
+};
+
 const showSequence = async () => {
   for (const digit of game.sequence) {
     display.textContent = digit;
+    display.style.color = DIGIT_COLORS[Number(digit)];
+    keypad.flash(digit, "mg-key-active", SHOW_SPEED * 0.75);
     await wait(SHOW_SPEED * 0.75);
     display.textContent = "";
     await wait(SHOW_SPEED * 0.25);
@@ -35,13 +44,13 @@ const nextLevel = async () => {
 
   statusText.textContent = `Level ${game.level}: remember ${digits.length} digits...`;
   answerInput.value = "";
-  answerInput.disabled = true;
+  setInputEnabled(false);
 
   await showSequence();
 
   startInput(game);
   statusText.textContent = `Level ${game.level}: type the digits!`;
-  answerInput.disabled = false;
+  setInputEnabled(true);
   answerInput.focus();
 };
 
@@ -49,12 +58,13 @@ const nextLevel = async () => {
 const handleDigit = (digit) => {
   const result = checkDigit(game, digit);
   if (result === "ignored") return;
+  keypad.flash(digit, result === "wrong" ? "mg-key-wrong" : "mg-key-active");
 
   if (result === "wrong") {
     gameOver();
   } else if (result === "levelComplete") {
     resultOutput.textContent = `Correct! Level ${game.level} complete.`;
-    answerInput.disabled = true;
+    setInputEnabled(false);
     setTimeout(nextLevel, 700);
   }
 };
@@ -80,8 +90,18 @@ const gameOver = (reason = "Wrong digit!") => {
   resultOutput.innerHTML = `<p><strong>${reason}</strong> Game over on level ${game.level}
     (${levelsCompleted} ${levelsCompleted === 1 ? "level" : "levels"} completed).</p>${showMistake()}`;
   statusText.textContent = "Press Start game (or Enter) to try again.";
-  answerInput.disabled = true;
+  setInputEnabled(false);
 };
+
+// Used by the keypad and the keyboard: adds the digit to the answer box and checks it.
+const typeDigit = (digit) => {
+  if (game.status !== GAME_STATUS.INPUT) return;
+  answerInput.value += digit;
+  handleDigit(digit);
+};
+
+const keypad = createKeypad(keypadContainer, typeDigit);
+keypad.setEnabled(false);
 
 const startGame = async () => {
   startButton.disabled = true;
@@ -112,6 +132,12 @@ answerInput.addEventListener("input", () => {
 });
 
 document.addEventListener("keydown", (event) => {
+  // Digits typed anywhere on the page count, unless another input field is being used.
+  const typingElsewhere = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+  if (/^[0-9]$/.test(event.key) && !typingElsewhere) {
+    typeDigit(event.key);
+    return;
+  }
   const gameNotRunning = game.status === GAME_STATUS.IDLE || game.status === GAME_STATUS.OVER;
   if (event.key === "Enter" && gameNotRunning && !startButton.disabled && document.activeElement?.tagName !== "TEXTAREA") {
     startGame();
