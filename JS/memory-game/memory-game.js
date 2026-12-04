@@ -2,6 +2,7 @@
 import { GAME_STATUS, createGame, getSequenceLength, startLevel, startInput, checkDigit, endGame } from "./state.js";
 import { GAME_MODES, loadPiDigits, getGameSequence } from "./sequence.js";
 import { DIGIT_COLORS, createKeypad } from "./keypad.js";
+import { playDigit, playLevelComplete, playError, setMuted } from "./game-audio.js";
 
 const modeSelect = document.querySelector("#mg-mode");
 const startButton = document.querySelector("#mg-start-button");
@@ -10,6 +11,7 @@ const display = document.querySelector("#mg-display");
 const answerInput = document.querySelector("#mg-answer");
 const resultOutput = document.querySelector("#mg-result");
 const keypadContainer = document.querySelector("#mg-keypad");
+const soundCheckbox = document.querySelector("#mg-sound");
 
 const SHOW_SPEED = 650;
 
@@ -31,6 +33,7 @@ const showSequence = async () => {
     display.textContent = digit;
     display.style.color = DIGIT_COLORS[Number(digit)];
     keypad.flash(digit, "mg-key-active", SHOW_SPEED * 0.75);
+    playDigit(digit, (SHOW_SPEED * 0.75) / 1000);
     await wait(SHOW_SPEED * 0.75);
     display.textContent = "";
     await wait(SHOW_SPEED * 0.25);
@@ -61,11 +64,16 @@ const handleDigit = (digit) => {
   keypad.flash(digit, result === "wrong" ? "mg-key-wrong" : "mg-key-active");
 
   if (result === "wrong") {
+    playError();
     gameOver();
   } else if (result === "levelComplete") {
+    playDigit(digit, 0.15);
+    playLevelComplete();
     resultOutput.textContent = `Correct! Level ${game.level} complete.`;
     setInputEnabled(false);
     setTimeout(nextLevel, 700);
+  } else {
+    playDigit(digit, 0.2);
   }
 };
 
@@ -120,6 +128,7 @@ const startGame = async () => {
 };
 
 startButton.addEventListener("click", startGame);
+soundCheckbox.addEventListener("change", () => setMuted(!soundCheckbox.checked));
 
 answerInput.addEventListener("input", () => {
   const typedDigits = answerInput.value.replace(/\D/g, "");
