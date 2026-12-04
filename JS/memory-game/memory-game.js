@@ -3,6 +3,7 @@ import { GAME_STATUS, createGame, getSequenceLength, startLevel, startInput, che
 import { GAME_MODES, loadPiDigits, getGameSequence } from "./sequence.js";
 import { DIGIT_COLORS, createKeypad } from "./keypad.js";
 import { playDigit, playLevelComplete, playError, setMuted } from "./game-audio.js";
+import { createTimer } from "./timer.js";
 
 const modeSelect = document.querySelector("#mg-mode");
 const startButton = document.querySelector("#mg-start-button");
@@ -12,8 +13,10 @@ const answerInput = document.querySelector("#mg-answer");
 const resultOutput = document.querySelector("#mg-result");
 const keypadContainer = document.querySelector("#mg-keypad");
 const soundCheckbox = document.querySelector("#mg-sound");
+const timerBar = document.querySelector("#mg-timer-bar");
 
 const SHOW_SPEED = 650;
+const TIME_PER_DIGIT = 1800;
 
 let game = createGame();
 
@@ -55,6 +58,7 @@ const nextLevel = async () => {
   statusText.textContent = `Level ${game.level}: type the digits!`;
   setInputEnabled(true);
   answerInput.focus();
+  timer.start(TIME_PER_DIGIT * game.sequence.length);
 };
 
 // Every typed digit is checked immediately, so a mistake ends the level at once.
@@ -64,9 +68,11 @@ const handleDigit = (digit) => {
   keypad.flash(digit, result === "wrong" ? "mg-key-wrong" : "mg-key-active");
 
   if (result === "wrong") {
+    timer.stop();
     playError();
     gameOver();
   } else if (result === "levelComplete") {
+    timer.stop();
     playDigit(digit, 0.15);
     playLevelComplete();
     resultOutput.textContent = `Correct! Level ${game.level} complete.`;
@@ -109,6 +115,11 @@ const typeDigit = (digit) => {
 };
 
 const keypad = createKeypad(keypadContainer, typeDigit);
+const timer = createTimer(timerBar, () => {
+  if (game.status !== GAME_STATUS.INPUT) return;
+  playError();
+  gameOver("Time is up!");
+});
 keypad.setEnabled(false);
 
 const startGame = async () => {
@@ -122,6 +133,7 @@ const startGame = async () => {
     return;
   }
   game = createGame();
+  timer.reset();
   resultOutput.textContent = "";
   await nextLevel();
   startButton.disabled = false;
