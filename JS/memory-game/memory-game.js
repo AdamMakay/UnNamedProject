@@ -14,6 +14,8 @@ const resultOutput = document.querySelector("#mg-result");
 const keypadContainer = document.querySelector("#mg-keypad");
 const soundCheckbox = document.querySelector("#mg-sound");
 const timerBar = document.querySelector("#mg-timer-bar");
+const progressOutput = document.querySelector("#mg-progress");
+const levelOutput = document.querySelector("#mg-level");
 
 const SHOW_SPEED = 650;
 const TIME_PER_DIGIT = 1800;
@@ -25,6 +27,15 @@ modeSelect.innerHTML = Object.entries(GAME_MODES)
   .join("");
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+// One dot for every digit of the level; typed digits are filled in with their color.
+const updateProgress = () => {
+  progressOutput.innerHTML = [...game.sequence].map((digit, index) => {
+    if (index < game.inputIndex) return `<span class="mg-dot mg-dot-done" style="--dot-color:${DIGIT_COLORS[Number(digit)]}"></span>`;
+    if (index === game.inputIndex && game.status === GAME_STATUS.INPUT) return `<span class="mg-dot mg-dot-current"></span>`;
+    return `<span class="mg-dot"></span>`;
+  }).join("");
+};
 
 const setInputEnabled = (enabled) => {
   answerInput.disabled = !enabled;
@@ -49,6 +60,8 @@ const nextLevel = async () => {
   startLevel(game, digits, position);
 
   statusText.textContent = `Level ${game.level}: remember ${digits.length} digits...`;
+  levelOutput.textContent = `Level ${game.level}`;
+  updateProgress();
   answerInput.value = "";
   setInputEnabled(false);
 
@@ -57,6 +70,9 @@ const nextLevel = async () => {
   startInput(game);
   statusText.textContent = `Level ${game.level}: type the digits!`;
   setInputEnabled(true);
+  display.textContent = "?";
+  display.style.color = "";
+  updateProgress();
   answerInput.focus();
   timer.start(TIME_PER_DIGIT * game.sequence.length);
 };
@@ -66,6 +82,7 @@ const handleDigit = (digit) => {
   const result = checkDigit(game, digit);
   if (result === "ignored") return;
   keypad.flash(digit, result === "wrong" ? "mg-key-wrong" : "mg-key-active");
+  updateProgress();
 
   if (result === "wrong") {
     timer.stop();
