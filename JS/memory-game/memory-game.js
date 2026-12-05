@@ -46,6 +46,10 @@ const showSequence = async () => {
   for (const digit of game.sequence) {
     display.textContent = digit;
     display.style.color = DIGIT_COLORS[Number(digit)];
+    // Restart the pop animation for every new digit.
+    display.style.animation = "none";
+    void display.offsetHeight;
+    display.style.animation = "";
     keypad.flash(digit, "mg-key-active", SHOW_SPEED * 0.75);
     playDigit(digit, (SHOW_SPEED * 0.75) / 1000);
     await wait(SHOW_SPEED * 0.75);
