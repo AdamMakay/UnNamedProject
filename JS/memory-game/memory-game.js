@@ -1,11 +1,12 @@
 // Connects the Pi Memory Challenge to the page.
-import { GAME_STATUS, createGame, getSequenceLength, startLevel, startInput, checkDigit, addLevelPoints, endGame } from "./state.js";
+import { GAME_STATUS, DIFFICULTIES, createGame, getSequenceLength, startLevel, startInput, checkDigit, addLevelPoints, endGame } from "./state.js";
 import { GAME_MODES, loadPiDigits, getGameSequence } from "./sequence.js";
 import { DIGIT_COLORS, createKeypad } from "./keypad.js";
 import { playDigit, playLevelComplete, playError, setMuted } from "./game-audio.js";
 import { createTimer } from "./timer.js";
 
 const modeSelect = document.querySelector("#mg-mode");
+const difficultySelect = document.querySelector("#mg-difficulty");
 const startButton = document.querySelector("#mg-start-button");
 const statusText = document.querySelector("#mg-status");
 const display = document.querySelector("#mg-display");
@@ -18,14 +19,15 @@ const progressOutput = document.querySelector("#mg-progress");
 const levelOutput = document.querySelector("#mg-level");
 const scoreOutput = document.querySelector("#mg-score");
 
-const SHOW_SPEED = 650;
-const TIME_PER_DIGIT = 1800;
-
 let game = createGame();
 
 modeSelect.innerHTML = Object.entries(GAME_MODES)
   .map(([value, label]) => `<option value="${value}">${label}</option>`)
   .join("");
+difficultySelect.innerHTML = Object.entries(DIFFICULTIES)
+  .map(([value, settings]) => `<option value="${value}">${settings.label}</option>`)
+  .join("");
+difficultySelect.value = "normal";
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -44,6 +46,7 @@ const setInputEnabled = (enabled) => {
 };
 
 const showSequence = async () => {
+  const speed = game.settings.showSpeed;
   for (const digit of game.sequence) {
     display.textContent = digit;
     display.style.color = DIGIT_COLORS[Number(digit)];
@@ -51,16 +54,16 @@ const showSequence = async () => {
     display.style.animation = "none";
     void display.offsetHeight;
     display.style.animation = "";
-    keypad.flash(digit, "mg-key-active", SHOW_SPEED * 0.75);
-    playDigit(digit, (SHOW_SPEED * 0.75) / 1000);
-    await wait(SHOW_SPEED * 0.75);
+    keypad.flash(digit, "mg-key-active", speed * 0.75);
+    playDigit(digit, (speed * 0.75) / 1000);
+    await wait(speed * 0.75);
     display.textContent = "";
-    await wait(SHOW_SPEED * 0.25);
+    await wait(speed * 0.25);
   }
 };
 
 const nextLevel = async () => {
-  const length = getSequenceLength(game.level + 1);
+  const length = getSequenceLength(game, game.level + 1);
   const { digits, position } = getGameSequence(modeSelect.value, length);
   startLevel(game, digits, position);
 
@@ -79,7 +82,7 @@ const nextLevel = async () => {
   display.style.color = "";
   updateProgress();
   answerInput.focus();
-  timer.start(TIME_PER_DIGIT * game.sequence.length);
+  timer.start(game.settings.timePerDigit * game.sequence.length);
 };
 
 // Every typed digit is checked immediately, so a mistake ends the level at once.
@@ -130,6 +133,7 @@ const gameOver = (reason = "Wrong digit!") => {
     <p class="mg-final-score">Final score: ${game.score}</p>${showMistake()}`;
   statusText.textContent = "Press Start game (or Enter) to try again.";
   setInputEnabled(false);
+  setSettingsEnabled(true);
 };
 
 // Used by the keypad and the keyboard: adds the digit to the answer box and checks it.
@@ -147,17 +151,24 @@ const timer = createTimer(timerBar, () => {
 });
 keypad.setEnabled(false);
 
+const setSettingsEnabled = (enabled) => {
+  modeSelect.disabled = !enabled;
+  difficultySelect.disabled = !enabled;
+};
+
 const startGame = async () => {
   startButton.disabled = true;
+  setSettingsEnabled(false);
   statusText.textContent = "Loading the digits of π...";
   try {
     await loadPiDigits();
   } catch (error) {
     statusText.textContent = error.message;
     startButton.disabled = false;
+    setSettingsEnabled(true);
     return;
   }
-  game = createGame();
+  game = createGame(difficultySelect.value);
   timer.reset();
   scoreOutput.textContent = "Score: 0";
   resultOutput.textContent = "";

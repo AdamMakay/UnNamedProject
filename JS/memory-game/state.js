@@ -9,9 +9,17 @@ export const GAME_STATUS = {
   OVER: "over",
 };
 
-export const START_LENGTH = 4;
+// Each difficulty changes how many digits you start with, how fast they are shown,
+// how much time you get per digit and how much your points are worth.
+export const DIFFICULTIES = {
+  easy: { label: "Easy", startLength: 3, showSpeed: 900, timePerDigit: 2500, multiplier: 1 },
+  normal: { label: "Normal", startLength: 4, showSpeed: 650, timePerDigit: 1800, multiplier: 1.5 },
+  hard: { label: "Hard", startLength: 5, showSpeed: 420, timePerDigit: 1200, multiplier: 2 },
+};
 
-export const createGame = () => ({
+export const createGame = (difficulty = "normal") => ({
+  difficulty,
+  settings: DIFFICULTIES[difficulty] ?? DIFFICULTIES.normal,
   status: GAME_STATUS.IDLE,
   level: 0,
   sequence: "",
@@ -23,7 +31,7 @@ export const createGame = () => ({
 });
 
 // How many digits the player has to remember on a given level.
-export const getSequenceLength = (level) => START_LENGTH + level - 1;
+export const getSequenceLength = (game, level) => game.settings.startLength + level - 1;
 
 export const startLevel = (game, sequence, position) => {
   game.level++;
@@ -61,14 +69,14 @@ export const checkDigit = (game, digit) => {
 
 // Points for a completed level: 10 per digit, plus a bonus for the time left.
 // timeLeftRatio is a number between 0 (no time left) and 1 (instant answer).
-export const calculateLevelPoints = (length, timeLeftRatio) => {
+export const calculateLevelPoints = (length, timeLeftRatio, multiplier = 1) => {
   const basePoints = length * 10;
-  const timeBonus = Math.round(length * 5 * timeLeftRatio);
-  return basePoints + timeBonus;
+  const timeBonus = length * 5 * timeLeftRatio;
+  return Math.round((basePoints + timeBonus) * multiplier);
 };
 
 export const addLevelPoints = (game, timeLeftRatio) => {
-  game.lastPoints = calculateLevelPoints(game.sequence.length, timeLeftRatio);
+  game.lastPoints = calculateLevelPoints(game.sequence.length, timeLeftRatio, game.settings.multiplier);
   game.score += game.lastPoints;
   return game.lastPoints;
 };
