@@ -54,8 +54,21 @@
 
 #mg-start-button:disabled { opacity: 0.5; cursor: default; }
 
-#mg-level {
+#memory-game .mg-hud {
+  display: flex;
+  justify-content: space-between;
   margin-top: 1rem;
+}
+
+#mg-score { font-weight: 700; }
+
+#memory-game .mg-final-score {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--mg-text);
+}
+
+#mg-level {
   font-size: 0.9rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;

@@ -18,6 +18,8 @@ export const createGame = () => ({
   position: 1,
   inputIndex: 0,
   typed: "",
+  score: 0,
+  lastPoints: 0,
 });
 
 // How many digits the player has to remember on a given level.
@@ -55,6 +57,20 @@ export const checkDigit = (game, digit) => {
     return "levelComplete";
   }
   return "correct";
+};
+
+// Points for a completed level: 10 per digit, plus a bonus for the time left.
+// timeLeftRatio is a number between 0 (no time left) and 1 (instant answer).
+export const calculateLevelPoints = (length, timeLeftRatio) => {
+  const basePoints = length * 10;
+  const timeBonus = Math.round(length * 5 * timeLeftRatio);
+  return basePoints + timeBonus;
+};
+
+export const addLevelPoints = (game, timeLeftRatio) => {
+  game.lastPoints = calculateLevelPoints(game.sequence.length, timeLeftRatio);
+  game.score += game.lastPoints;
+  return game.lastPoints;
 };
 
 export const endGame = (game) => {

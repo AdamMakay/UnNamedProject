@@ -1,5 +1,5 @@
 // Connects the Pi Memory Challenge to the page.
-import { GAME_STATUS, createGame, getSequenceLength, startLevel, startInput, checkDigit, endGame } from "./state.js";
+import { GAME_STATUS, createGame, getSequenceLength, startLevel, startInput, checkDigit, addLevelPoints, endGame } from "./state.js";
 import { GAME_MODES, loadPiDigits, getGameSequence } from "./sequence.js";
 import { DIGIT_COLORS, createKeypad } from "./keypad.js";
 import { playDigit, playLevelComplete, playError, setMuted } from "./game-audio.js";
@@ -16,6 +16,7 @@ const soundCheckbox = document.querySelector("#mg-sound");
 const timerBar = document.querySelector("#mg-timer-bar");
 const progressOutput = document.querySelector("#mg-progress");
 const levelOutput = document.querySelector("#mg-level");
+const scoreOutput = document.querySelector("#mg-score");
 
 const SHOW_SPEED = 650;
 const TIME_PER_DIGIT = 1800;
@@ -93,10 +94,12 @@ const handleDigit = (digit) => {
     playError();
     gameOver();
   } else if (result === "levelComplete") {
-    timer.stop();
+    const timeLeftRatio = timer.stop();
+    const points = addLevelPoints(game, timeLeftRatio);
+    scoreOutput.textContent = `Score: ${game.score}`;
     playDigit(digit, 0.15);
     playLevelComplete();
-    resultOutput.textContent = `Correct! Level ${game.level} complete.`;
+    resultOutput.textContent = `Correct! Level ${game.level} complete: +${points} points.`;
     setInputEnabled(false);
     setTimeout(nextLevel, 700);
   } else {
@@ -123,7 +126,8 @@ const gameOver = (reason = "Wrong digit!") => {
   endGame(game);
   const levelsCompleted = game.level - 1;
   resultOutput.innerHTML = `<p><strong>${reason}</strong> Game over on level ${game.level}
-    (${levelsCompleted} ${levelsCompleted === 1 ? "level" : "levels"} completed).</p>${showMistake()}`;
+    (${levelsCompleted} ${levelsCompleted === 1 ? "level" : "levels"} completed).</p>
+    <p class="mg-final-score">Final score: ${game.score}</p>${showMistake()}`;
   statusText.textContent = "Press Start game (or Enter) to try again.";
   setInputEnabled(false);
 };
@@ -155,6 +159,7 @@ const startGame = async () => {
   }
   game = createGame();
   timer.reset();
+  scoreOutput.textContent = "Score: 0";
   resultOutput.textContent = "";
   await nextLevel();
   startButton.disabled = false;
