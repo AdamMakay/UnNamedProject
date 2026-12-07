@@ -4,6 +4,7 @@ import { GAME_MODES, loadPiDigits, getGameSequence } from "./sequence.js";
 import { DIGIT_COLORS, createKeypad } from "./keypad.js";
 import { playDigit, playLevelComplete, playError, setMuted } from "./game-audio.js";
 import { createTimer } from "./timer.js";
+import { getHighScores, saveScore, clearHighScores } from "./scores.js";
 
 const modeSelect = document.querySelector("#mg-mode");
 const difficultySelect = document.querySelector("#mg-difficulty");
@@ -18,6 +19,8 @@ const timerBar = document.querySelector("#mg-timer-bar");
 const progressOutput = document.querySelector("#mg-progress");
 const levelOutput = document.querySelector("#mg-level");
 const scoreOutput = document.querySelector("#mg-score");
+const highScoresOutput = document.querySelector("#mg-highscores");
+const clearScoresButton = document.querySelector("#mg-clear-scores");
 
 let game = createGame();
 
@@ -30,6 +33,17 @@ difficultySelect.innerHTML = Object.entries(DIFFICULTIES)
 difficultySelect.value = "normal";
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+const showHighScores = (highlightPlace = null) => {
+  const scores = getHighScores(modeSelect.value, difficultySelect.value);
+  if (scores.length === 0) {
+    highScoresOutput.innerHTML = "<p>No high scores yet for this mode and difficulty.</p>";
+    return;
+  }
+  highScoresOutput.innerHTML = `<ol>${scores.map((entry, index) =>
+    `<li class="${index + 1 === highlightPlace ? "mg-new-record" : ""}">${entry.score} points (level ${entry.level}) – ${entry.date}</li>`
+  ).join("")}</ol>`;
+};
 
 // One dot for every digit of the level; typed digits are filled in with their color.
 const updateProgress = () => {
@@ -128,9 +142,13 @@ const showMistake = () => {
 const gameOver = (reason = "Wrong digit!") => {
   endGame(game);
   const levelsCompleted = game.level - 1;
+  const place = saveScore(modeSelect.value, game.difficulty, game.score, levelsCompleted);
+  const recordText = place === 1 ? "<p class=\"mg-final-score\">🏆 New high score!</p>"
+    : place ? `<p>You reached place ${place} on the high score list.</p>` : "";
   resultOutput.innerHTML = `<p><strong>${reason}</strong> Game over on level ${game.level}
     (${levelsCompleted} ${levelsCompleted === 1 ? "level" : "levels"} completed).</p>
-    <p class="mg-final-score">Final score: ${game.score}</p>${showMistake()}`;
+    <p class="mg-final-score">Final score: ${game.score}</p>${recordText}${showMistake()}`;
+  showHighScores(place);
   statusText.textContent = "Press Start game (or Enter) to try again.";
   setInputEnabled(false);
   setSettingsEnabled(true);
@@ -177,6 +195,13 @@ const startGame = async () => {
 };
 
 startButton.addEventListener("click", startGame);
+modeSelect.addEventListener("change", () => showHighScores());
+difficultySelect.addEventListener("change", () => showHighScores());
+clearScoresButton.addEventListener("click", () => {
+  clearHighScores();
+  showHighScores();
+});
+showHighScores();
 soundCheckbox.addEventListener("change", () => setMuted(!soundCheckbox.checked));
 
 answerInput.addEventListener("input", () => {

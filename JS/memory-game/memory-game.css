@@ -170,3 +170,19 @@
 #mg-result .mg-digit-ok { color: var(--mg-ok); }
 #mg-result .mg-digit-missed { color: var(--mg-bad); text-decoration: underline; font-weight: 700; }
 #mg-result .mg-digit-rest { color: var(--mg-muted); }
+
+#mg-highscores ol {
+  display: inline-block;
+  margin: 0 auto 1rem;
+  text-align: left;
+}
+
+#mg-highscores li { padding: 0.15rem 0; }
+#mg-highscores .mg-new-record { color: var(--mg-ok); font-weight: 700; }
+
+#mg-clear-scores {
+  background: transparent;
+  color: var(--mg-muted);
+  border: 1px solid #3a3e63 !important;
+  font-weight: 400;
+}
