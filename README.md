@@ -40,6 +40,17 @@
 - Plays selected digits as tones using the browser's Web Audio API, with adjustable playback spacing and a stop control.
 
 
+### Pi Memory Challenge
+
+- A Simon-style memory game built on the digits of π.
+- The digits are flashed one by one with their color and tone; the player types them back with the keyboard or the on-screen keypad.
+- Every level adds one more digit. A wrong digit or running out of time ends the game, and the correct digits are shown with the first mistake marked.
+- **Classic mode** always starts at the first digit (1415926535...), so playing it means learning π. **Random mode** uses a new segment of the first million digits every level.
+- Three difficulty levels (easy, normal, hard) change the starting length, flash speed, time limit and point multiplier.
+- Points: 10 per digit plus a time bonus, multiplied by the difficulty. The top 5 scores for each mode and difficulty are saved in the browser (`localStorage`).
+- The game lives in its own folder (`JS/memory-game/`) with its own stylesheet, so it does not change the existing Number Lab and Pi Explorer code.
+
+
 ## Technologies
 
 - **HTML** — page structure and controls.
@@ -62,6 +73,15 @@ Numeric-Sound-Lab/
     ├── main.js
     ├── input.js
     ├── audio.js
+    ├── memory-game/
+    │   ├── memory-game.js
+    │   ├── memory-game.css
+    │   ├── state.js
+    │   ├── sequence.js
+    │   ├── keypad.js
+    │   ├── game-audio.js
+    │   ├── timer.js
+    │   └── scores.js
     └── Math Stuffs/
         ├── analysis.js
         ├── math-tools.js
@@ -80,6 +100,13 @@ Numeric-Sound-Lab/
 | `JS/Math Stuffs/pi-tools.js` | Extracts pi segments, analyzes digit counts, and searches for patterns. |
 | `JS/Math Stuffs/utils.js` | Shared formatting and display helper functions. |
 | `JS/audio.js` | Converts digits to tones and manages playback. |
+| `JS/memory-game/memory-game.js` | Connects the Pi Memory Challenge to the page and runs the game flow. |
+| `JS/memory-game/state.js` | Game rules: levels, digit checking, difficulties and scoring. |
+| `JS/memory-game/sequence.js` | Loads π and picks the digits for each level (classic or random mode). |
+| `JS/memory-game/keypad.js` | Colored on-screen number keypad. |
+| `JS/memory-game/game-audio.js` | Digit tones and success/error sounds for the game. |
+| `JS/memory-game/timer.js` | Countdown bar for the answer phase. |
+| `JS/memory-game/scores.js` | Saves and loads high scores with `localStorage`. |
 
 
 ## How to run
@@ -112,6 +139,14 @@ Because the project loads `data/pi-million.txt` with `fetch()`, run it through a
 5. Adjust the color inputs to change the color assigned to each digit.
 6. Select **Copy segment** to copy the currently selected digits.
 7. Adjust playback speed and use **Play segment** or **Stop** to control audio.
+
+
+### Pi Memory Challenge
+
+1. Choose a mode and a difficulty, then press **Start game** (or Enter).
+2. Watch and listen to the digits as they flash.
+3. Type them back in order with the keyboard or the keypad before the time bar runs out.
+4. Check your score and the high score list after the game ends.
 
 
 ## Digit position convention

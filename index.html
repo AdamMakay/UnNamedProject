@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Numeric Sound Lab</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="JS/memory-game/memory-game.css">
   <script src="JS/main.js" type="module"></script>
+  <script src="JS/memory-game/memory-game.js" type="module"></script>
 </head>
 <body>
   <header>
@@ -54,6 +56,29 @@
       <label for="pi-speed">Playback speed (milliseconds between digits)</label><input id="pi-speed" type="number" min="80" max="1000" value="180">
       <button id="pi-play-button">Play segment</button><button id="pi-stop-button">Stop</button>
       <div id="pi-audio-message"></div>
+    </section>
+
+
+    <section id="memory-game">
+      <h2>Pi Memory Challenge</h2>
+      <p>Watch the digits of π, then type them back in the same order. Every level adds one more digit.</p>
+      <div class="mg-settings">
+        <label for="mg-mode">Mode</label><select id="mg-mode"></select>
+        <label for="mg-difficulty">Difficulty</label><select id="mg-difficulty"></select>
+        <label><input id="mg-sound" type="checkbox" checked> Sound</label>
+      </div>
+      <button id="mg-start-button">Start game</button>
+      <p id="mg-status">Press Start game to begin.</p>
+      <div class="mg-hud"><span id="mg-level"></span><span id="mg-score">Score: 0</span></div>
+      <div id="mg-display" aria-live="polite"></div>
+      <div id="mg-progress"></div>
+      <div id="mg-timer"><div id="mg-timer-bar"></div></div>
+      <div id="mg-keypad"></div>
+      <label for="mg-answer">Your answer</label><input id="mg-answer" type="text" inputmode="numeric" autocomplete="off" disabled>
+      <div id="mg-result"></div>
+      <h3>High scores</h3>
+      <div id="mg-highscores"></div>
+      <button id="mg-clear-scores" type="button">Clear high scores</button>
     </section>
   </main>
 </body>
